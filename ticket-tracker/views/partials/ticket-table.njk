@@ -1,0 +1,43 @@
+{# ticket table (home + tickets page) #}
+{% import "macros.njk" as ui %}
+
+{% if tickets.length %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          {% if currentUser.role == "staff" %}<th>Created by</th>{% endif %}
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+          <tr>
+            <td class="num">{{ t.number }}</td>
+            <td>
+              <a href="/tickets/{{ t.number }}">{{ t.title }}</a>
+              {% if isOverdue(t) %}<span class="badge badge-overdue">overdue</span>{% endif %}
+              {% if t.attachment and t.attachment.key %}<span class="muted" title="Has attachment">📎</span>{% endif %}
+              {% if t.comments.length %}<span class="muted small">· {{ t.comments.length }} comment{{ "s" if t.comments.length != 1 }}</span>{% endif %}
+            </td>
+            <td>{{ t.category }}</td>
+            <td>{{ ui.priorityBadge(t.priority) }}</td>
+            <td>{{ ui.statusBadge(t.status) }}</td>
+            {% if currentUser.role == "staff" %}<td>{{ t.createdByName }}</td>{% endif %}
+            <td class="muted small" title="{{ t.updatedAt | date }}">{{ t.updatedAt | ago }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <p>No tickets found.</p>
+    <a href="/tickets/new" class="btn">Create a ticket</a>
+  </div>
+{% endif %}

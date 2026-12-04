@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Ticket Tracker</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body {% if currentUser %}data-user-id="{{ currentUser.id }}" data-role="{{ currentUser.role }}"{% endif %}>
+
+  {% include "partials/navbar.njk" %}
+
+  <div class="page{% if currentUser %} with-sidebar{% endif %}">
+    {% if currentUser %}
+      {% include "partials/sidebar.njk" %}
+    {% endif %}
+
+    <main class="content">
+      {% include "partials/flash.njk" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <footer class="footer">Ticket Tracker · ACS-3909 Advanced Internet Programming</footer>
+
+  {# toasts #}
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="/js/main.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

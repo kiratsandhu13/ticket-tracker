@@ -1,0 +1,42 @@
+{# nav link #}
+{% macro navLink(href, label, active) %}
+  <a href="{{ href }}" class="nav-link{% if active %} active{% endif %}">{{ label }}</a>
+{% endmacro %}
+
+<header class="navbar">
+  <a href="/" class="brand">
+    <img src="/favicon.svg" alt="" width="26" height="26">
+    <span>Ticket Tracker</span>
+  </a>
+
+  <nav class="nav-links">
+    {{ navLink("/", "Home", currentPath == "/") }}
+    {% if currentUser %}
+      {{ navLink("/tickets", "My tickets" if currentUser.role != "staff" else "All tickets", currentPath == "/tickets") }}
+      {{ navLink("/tickets/new", "New ticket", currentPath == "/tickets/new") }}
+      {% if currentUser.role == "staff" %}
+        {{ navLink("/dashboard", "Dashboard", currentPath == "/dashboard") }}
+      {% endif %}
+    {% endif %}
+  </nav>
+
+  <div class="nav-right">
+    <button type="button" id="theme-toggle" class="icon-btn" title="Switch light / dark mode" aria-label="Switch light or dark mode">
+      <span class="icon-light">☀</span><span class="icon-dark">☾</span>
+    </button>
+
+    {% if currentUser %}
+      <span class="live-dot" data-live-status title="Live updates">offline</span>
+      <span class="user-chip">
+        {{ currentUser.displayName }}
+        {% if currentUser.role == "staff" %}<span class="tag">staff</span>{% endif %}
+      </span>
+      <form method="post" action="/logout" class="inline">
+        <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+      </form>
+    {% else %}
+      {{ navLink("/login", "Log in", currentPath == "/login") }}
+      <a href="/register" class="btn btn-sm">Create account</a>
+    {% endif %}
+  </div>
+</header>

@@ -1,0 +1,52 @@
+{# macros #}
+
+{% macro statusBadge(status) %}
+  <span class="badge status-{{ status | replace(' ', '-') }}" data-status-badge>{{ status }}</span>
+{% endmacro %}
+
+{% macro priorityBadge(priority) %}
+  <span class="badge priority-{{ priority }}">{{ priority }}</span>
+{% endmacro %}
+
+{# dropdown #}
+{% macro select(name, label, options, selected, emptyLabel) %}
+  <label class="field">
+    <span>{{ label }}</span>
+    <select name="{{ name }}">
+      {% if emptyLabel %}<option value="">{{ emptyLabel }}</option>{% endif %}
+      {% for option in options %}
+        <option value="{{ option }}"{% if option == selected %} selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+{% endmacro %}
+
+{# form errors #}
+{% macro errorList(errors) %}
+  {% if errors and errors.length %}
+    <div class="alert alert-error" role="alert">
+      <strong>Please fix the following:</strong>
+      <ul>
+        {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{# pagination #}
+{% macro pagination(page, pages, baseQuery) %}
+  {% if pages > 1 %}
+    {% set prefix = "?" ~ baseQuery ~ ("&" if baseQuery else "") %}
+    <nav class="pagination" aria-label="Pages">
+      {% if page > 1 %}<a href="{{ prefix }}page={{ page - 1 }}">&larr; Prev</a>{% endif %}
+      {% for n in range(1, pages + 1) %}
+        {% if n == page %}
+          <span class="current">{{ n }}</span>
+        {% else %}
+          <a href="{{ prefix }}page={{ n }}">{{ n }}</a>
+        {% endif %}
+      {% endfor %}
+      {% if page < pages %}<a href="{{ prefix }}page={{ page + 1 }}">Next &rarr;</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endmacro %}

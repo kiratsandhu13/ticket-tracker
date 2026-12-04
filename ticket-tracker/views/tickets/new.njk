@@ -1,0 +1,42 @@
+{% extends "layout.njk" %}
+
+{% block content %}
+{% import "macros.njk" as ui %}
+<div class="page-head">
+  <h1>New ticket</h1>
+</div>
+
+<section class="card narrow">
+  {{ ui.errorList(errors) }}
+
+  {# multipart for the file #}
+  <form method="post" action="/tickets" enctype="multipart/form-data" class="form">
+    <label class="field">
+      <span>Title</span>
+      <input type="text" name="title" value="{{ values.title }}" minlength="3" maxlength="100"
+             placeholder="e.g. Projector in room 3C13 won't turn on" required autofocus>
+    </label>
+
+    <div class="row">
+      {{ ui.select("category", "Category", CATEGORIES, values.category or "IT") }}
+      {{ ui.select("priority", "Priority", PRIORITIES, values.priority or "medium") }}
+    </div>
+
+    <label class="field">
+      <span>Description</span>
+      <textarea name="description" rows="6" maxlength="2000"
+                placeholder="What happened, where, and since when?">{{ values.description }}</textarea>
+    </label>
+
+    <label class="field">
+      <span>Attachment <span class="muted">(optional · PNG, JPG or PDF · max 2 MB)</span></span>
+      <input type="file" name="attachment" accept=".png,.jpg,.jpeg,.pdf">
+    </label>
+
+    <div class="actions">
+      <button type="submit" class="btn">Submit ticket</button>
+      <a href="/tickets" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

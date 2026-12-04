@@ -1,0 +1,28 @@
+{% extends "layout.njk" %}
+
+{% block content %}
+<section class="auth-card card">
+  <h1>Log in</h1>
+
+  {% if loggedOut %}<div class="alert alert-success">You have been logged out.</div>{% endif %}
+  {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/login" class="form">
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <label class="field">
+      <span>Username</span>
+      <input type="text" name="username" value="{{ username }}" autocomplete="username" required autofocus>
+    </label>
+
+    <label class="field">
+      <span>Password</span>
+      <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+
+    <button type="submit" class="btn btn-block">Log in</button>
+  </form>
+
+  <p class="muted small center">No account yet? <a href="/register">Create one</a></p>
+</section>
+{% endblock %}

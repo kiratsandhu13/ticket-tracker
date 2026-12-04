@@ -1,0 +1,117 @@
+{% extends "layout.njk" %}
+
+{% block content %}
+{% import "macros.njk" as ui %}
+
+<article class="ticket-page" data-ticket-number="{{ ticket.number }}">
+
+  <div id="deleted-notice" class="alert alert-error" hidden>This ticket was just deleted by someone else.</div>
+
+  {% if isOverdue(ticket) %}
+    <div class="alert alert-error" id="overdue-notice">
+      {% if currentUser.role == "staff" %}
+        This {{ ticket.priority }}-priority ticket is overdue: no staff member has replied yet.
+      {% else %}
+        Sorry, this is taking longer than usual. Staff have been notified.
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="page-head">
+    <div>
+      <p class="muted small"><a href="/tickets">&larr; Back to tickets</a></p>
+      <h1><span class="muted">#{{ ticket.number }}</span> {{ ticket.title }}</h1>
+      <p class="meta">
+        {{ ui.statusBadge(ticket.status) }}
+        {{ ui.priorityBadge(ticket.priority) }}
+        <span class="tag">{{ ticket.category }}</span>
+        <span class="muted small">opened by {{ ticket.createdByName }} · {{ ticket.createdAt | date }}</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="ticket-grid">
+    <div>
+      <section class="card">
+        <h2>Description</h2>
+        {% if ticket.description %}
+          <p class="pre">{{ ticket.description }}</p>
+        {% else %}
+          <p class="muted">No description.</p>
+        {% endif %}
+
+        {% if ticket.attachment and ticket.attachment.key %}
+          <a class="attachment" href="/tickets/{{ ticket.number }}/attachment">
+            📎 {{ ticket.attachment.name }}
+            <span class="muted small">({{ ticket.attachment.size | filesize }}) · download</span>
+          </a>
+        {% endif %}
+      </section>
+
+      <section class="card" id="comments">
+        <h2>Comments <span class="muted" id="comment-count">({{ ticket.comments.length }})</span></h2>
+
+        <ul class="comments" id="comment-list">
+          {% for c in ticket.comments %}
+            <li class="comment{% if c.authorRole == 'staff' %} from-staff{% endif %}" id="comment-{{ c._id }}">
+              <div class="comment-head">
+                <strong>{{ c.authorName }}</strong>
+                {% if c.authorRole == "staff" %}<span class="tag">staff</span>{% endif %}
+                <span class="muted small">{{ c.createdAt | date }}</span>
+              </div>
+              <p class="pre">{{ c.text }}</p>
+            </li>
+          {% else %}
+            <li class="muted" id="no-comments">No comments yet.</li>
+          {% endfor %}
+        </ul>
+
+        <form method="post" action="/tickets/{{ ticket.number }}/comments" id="comment-form" class="form">
+          <label class="field">
+            <span>Add a comment</span>
+            <textarea name="text" rows="3" maxlength="1000" required placeholder="Write an update or a question…"></textarea>
+          </label>
+          <p class="alert alert-error" id="comment-error" hidden></p>
+          <button type="submit" class="btn">Post comment</button>
+        </form>
+      </section>
+    </div>
+
+    <aside>
+      <section class="card">
+        <h2>Details</h2>
+        <dl class="details">
+          <dt>Status</dt><dd>{{ ui.statusBadge(ticket.status) }}</dd>
+          <dt>Priority</dt><dd>{{ ticket.priority }}</dd>
+          <dt>Category</dt><dd>{{ ticket.category }}</dd>
+          <dt>Opened</dt><dd>{{ ticket.createdAt | date }}</dd>
+          <dt>Last update</dt><dd>{{ ticket.updatedAt | ago }}</dd>
+        </dl>
+      </section>
+
+      {% if currentUser.role == "staff" %}
+        <section class="card">
+          <h2>Change status</h2>
+          <form method="post" action="/tickets/{{ ticket.number }}/status" class="form">
+            {{ ui.select("status", "Status", STATUSES, ticket.status) }}
+            <button type="submit" class="btn btn-block">Save status</button>
+          </form>
+        </section>
+      {% endif %}
+
+      {% if canDelete %}
+        <section class="card danger-zone">
+          <h2>Delete</h2>
+          <form method="post" action="/tickets/{{ ticket.number }}/delete" data-confirm="Delete ticket #{{ ticket.number }}? This cannot be undone.">
+            <button type="submit" class="btn btn-danger btn-block">Delete ticket</button>
+          </form>
+        </section>
+      {% endif %}
+    </aside>
+  </div>
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script src="/js/ticket.js"></script>
+{% endblock %}

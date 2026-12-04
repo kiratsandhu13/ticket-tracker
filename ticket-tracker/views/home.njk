@@ -1,0 +1,66 @@
+{% extends "layout.njk" %}
+
+{% block content %}
+{% if not currentUser %}
+
+  {# not logged in #}
+  <section class="hero">
+    <h1>Report a problem.<br>Track it until it's fixed.</h1>
+    <p class="lead">Broken projector, no Wi-Fi, a leaking tap or a damaged field? Send a ticket to the right team and follow every update live.</p>
+    <div class="actions">
+      <a href="/register" class="btn btn-lg">Create an account</a>
+      <a href="/login" class="btn btn-ghost btn-lg">Log in</a>
+    </div>
+  </section>
+
+  <section class="features">
+    {% set features = [
+      { icon: "📝", title: "Submit tickets", text: "Pick a category and priority, describe the problem and attach a photo or PDF." },
+      { icon: "⚡", title: "Live updates", text: "See status changes and new comments the moment staff post them, no refresh needed." },
+      { icon: "📊", title: "Staff dashboard", text: "Staff see every ticket, change statuses in one click and export to CSV." }
+    ] %}
+    {% for f in features %}
+      <article class="card feature">
+        <div class="feature-icon">{{ f.icon }}</div>
+        <h3>{{ f.title }}</h3>
+        <p>{{ f.text }}</p>
+      </article>
+    {% endfor %}
+  </section>
+
+{% else %}
+
+  {# logged in #}
+  <div class="page-head">
+    <div>
+      <h1>Hi, {{ currentUser.displayName }}</h1>
+      <p class="muted">
+        {% if currentUser.role == "staff" %}Here's how all tickets look right now.{% else %}Here's where your tickets stand.{% endif %}
+      </p>
+    </div>
+    <a href="/tickets/new" class="btn">+ New ticket</a>
+  </div>
+
+  <section class="stats">
+    {% for status in STATUSES %}
+      <a class="stat status-card-{{ status | replace(' ', '-') }}" href="/tickets?status={{ status | urlencode }}">
+        <span class="stat-number">{{ counts[status] }}</span>
+        <span class="stat-label">{{ status }}</span>
+      </a>
+    {% endfor %}
+    <a class="stat" href="/tickets">
+      <span class="stat-number">{{ counts.total }}</span>
+      <span class="stat-label">total</span>
+    </a>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Latest activity</h2>
+      <a href="/tickets">See all &rarr;</a>
+    </div>
+    {% include "partials/ticket-table.njk" %}
+  </section>
+
+{% endif %}
+{% endblock %}

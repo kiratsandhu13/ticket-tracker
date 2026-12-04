@@ -1,0 +1,39 @@
+<aside class="sidebar">
+  <section>
+    <h3>Quick links</h3>
+    <ul class="side-links">
+      <li><a href="/tickets/new">+ New ticket</a></li>
+      <li><a href="/tickets?status=open">Open tickets</a></li>
+      <li><a href="/tickets?status=in%20progress">In progress</a></li>
+      <li><a href="/tickets?status=closed">Closed</a></li>
+      {% if currentUser.role == "staff" %}
+        <li><a href="/dashboard">Staff dashboard</a></li>
+        <li><a href="/export.csv">Download CSV</a></li>
+      {% endif %}
+    </ul>
+  </section>
+
+  {# from the session #}
+  <section>
+    <h3>Recently viewed</h3>
+    {% if recentlyViewed.length %}
+      <ul class="recent">
+        {% for t in recentlyViewed %}
+          <li>
+            <a href="/tickets/{{ t.number }}">#{{ t.number }} {{ t.title | truncate(28) }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted small">Tickets you open will show up here.</p>
+    {% endif %}
+  </section>
+
+  <section class="session-info">
+    <h3>This session</h3>
+    <p class="small muted">
+      Logged in {{ currentUser.loginAt | ago }}<br>
+      Tickets viewed: {{ viewCount }}
+    </p>
+  </section>
+</aside>

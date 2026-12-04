@@ -1,0 +1,71 @@
+{% extends "layout.njk" %}
+
+{% block content %}
+{% import "macros.njk" as ui %}
+
+<div class="page-head">
+  <div>
+    <h1>Staff dashboard</h1>
+    <p class="muted">Updates live when anyone creates, comments on or changes a ticket.</p>
+  </div>
+  <a href="/export.csv" class="btn btn-ghost">Download CSV</a>
+</div>
+
+<section class="stats">
+  {% for status in STATUSES %}
+    <div class="stat status-card-{{ status | replace(' ', '-') }}">
+      <span class="stat-number" data-count="{{ status }}">{{ counts[status] }}</span>
+      <span class="stat-label">{{ status }}</span>
+    </div>
+  {% endfor %}
+  <div class="stat">
+    <span class="stat-number" data-count="total">{{ counts.total }}</span>
+    <span class="stat-label">total</span>
+  </div>
+  <div class="stat status-card-overdue">
+    <span class="stat-number" data-count="overdue">{{ counts.overdue }}</span>
+    <span class="stat-label">overdue</span>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Open work by category</h2>
+  <div class="bars">
+    {% for c in categoryCounts %}
+      <div class="bar-row">
+        <span class="bar-label">{{ c.name }}</span>
+        <span class="bar"><span class="bar-fill" style="width: {{ (c.count / maxCategory * 100) | round }}%"></span></span>
+        <span class="bar-value">{{ c.count }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Tickets</h2>
+    <div class="filters-inline">
+      {{ ui.select("status", "Status", STATUSES, "", "Any status") }}
+      {{ ui.select("category", "Category", CATEGORIES, "", "Any category") }}
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table" id="dashboard-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Title</th><th>Category</th><th>Priority</th><th>Created by</th><th>Updated</th><th>Status</th>
+        </tr>
+      </thead>
+      {# filled by dashboard.js #}
+      <tbody id="rows">
+        <tr><td colspan="7" class="muted">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/js/dashboard.js"></script>
+{% endblock %}
